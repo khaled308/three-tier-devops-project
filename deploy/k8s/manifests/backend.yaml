@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: backend
+  name: backend
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - image: backend:dev
+          name: backend
+          imagePullPolicy: IfNotPresent
+          resources: {}
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: secret
+status: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: backend-svc
+  name: backend-svc
+  namespace: dev
+spec:
+  ports:
+    - name: http
+      port: 3000
+      protocol: TCP
+      targetPort: 3000
+  selector:
+    app: backend
+  type: ClusterIP
